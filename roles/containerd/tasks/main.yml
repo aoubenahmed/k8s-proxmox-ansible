@@ -11,19 +11,31 @@
     state: directory
     mode: '0755'
 
-- name: Generate default containerd configuration
+- name: Generate default containerd configuration if incomplete
   ansible.builtin.shell:
-    cmd: containerd config default > /etc/containerd/config.toml
-    creates: /etc/containerd/config.toml
+    cmd: |
+      if ! grep -q 'containerd.runtimes.runc' /etc/containerd/config.toml 2>/dev/null; then
+        containerd config default > /etc/containerd/config.toml
+      fi
+  register: containerd_config
 
 - name: Configure systemd cgroup driver
   ansible.builtin.replace:
     path: /etc/containerd/config.toml
     regexp: 'SystemdCgroup = false'
     replace: 'SystemdCgroup = true'
+  register: cgroup_driver
+
+- name: Configure CNI plugin directory
+  ansible.builtin.replace:
+    path: /etc/containerd/config.toml
+    regexp: 'bin_dir = "/usr/lib/cni"'
+    replace: 'bin_dir = "/opt/cni/bin"'
+  register: cni_dir
 
 - name: Restart containerd
   ansible.builtin.systemd:
     name: containerd
     state: restarted
     enabled: true
+  when: containerd_config.changed or cgroup_driver.changed or cni_dir.changed

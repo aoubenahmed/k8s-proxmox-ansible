@@ -2,7 +2,19 @@
 - name: Prepare Kubernetes nodes
   hosts: k8s
   become: true
-
   roles:
     - common
     - containerd
+    - kubernetes
+
+- name: Initialize Kubernetes master
+  hosts: master
+  become: true
+  roles:
+    - master
+
+- name: Join workers to cluster
+  hosts: k8s_workers
+  become: true
+  roles:
+    - worker

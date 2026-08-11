@@ -1,0 +1,56 @@
+---
+- name: Check if Kubernetes cluster is already initialized
+  ansible.builtin.stat:
+    path: /etc/kubernetes/admin.conf
+  register: kubeadm_initialized
+
+- name: Get default IP address
+  ansible.builtin.set_fact:
+    master_ip: "{{ ansible_default_ipv4.address }}"
+
+- name: Initialize Kubernetes control plane
+  ansible.builtin.command:
+    cmd: kubeadm init --apiserver-advertise-address={{ master_ip }} --pod-network-cidr=10.244.0.0/16
+  when: not kubeadm_initialized.stat.exists
+  register: kubeadm_init
+
+- name: Create .kube directory for amine
+  ansible.builtin.file:
+    path: /home/amine/.kube
+    state: directory
+    owner: amine
+    group: amine
+    mode: '0755'
+
+- name: Copy admin kubeconfig to amine
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /home/amine/.kube/config
+    remote_src: true
+    owner: amine
+    group: amine
+    mode: '0600'
+
+- name: Wait for Kubernetes API server to be ready
+  ansible.builtin.command:
+    cmd: kubectl get nodes
+  register: kubectl_nodes
+  until: kubectl_nodes.rc == 0
+  retries: 30
+  delay: 5
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  when: not kubeadm_initialized.stat.exists
+
+- name: Install Flannel CNI
+  ansible.builtin.command:
+    cmd: kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  when: kubeadm_init is defined and kubeadm_init.changed
+
+- name: Generate join command
+  ansible.builtin.command:
+    cmd: kubeadm token create --print-join-command
+  register: join_command
+  changed_when: false
