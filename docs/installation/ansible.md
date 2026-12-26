@@ -3,7 +3,7 @@
 ## 1. Objectif
 
 Ansible est utilisé pour automatiser la configuration des trois VM Debian
-qui composent le Home Lab Kubernetes.
+qui composent le cluster Kubernetes.
 
 L'objectif est d'éviter de configurer manuellement chaque machine et de
 rendre l'installation reproductible.

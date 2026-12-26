@@ -1,10 +1,10 @@
-# Architecture du Home Lab
+# Architecture de l'infrastructure
 
 ## 1. Vue générale
 
 Ce projet consiste à construire une infrastructure Kubernetes locale sur trois machines virtuelles Debian 13 hébergées sur un serveur Proxmox.
 
-L'infrastructure constitue la base du Home Lab qui sera utilisé pour héberger et tester différents projets DevOps et applicatifs.
+L'infrastructure constitue la base de la plateforme qui sera utilisée pour héberger et tester différents projets DevOps et applicatifs.
 
 ```text
                          Proxmox

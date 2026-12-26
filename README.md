@@ -1,6 +1,6 @@
 # Configuration du Server
 
-Configuration et mise en place d'un **Home Lab Kubernetes** sur trois machines virtuelles Debian 13 hébergées sur Proxmox.
+Configuration et mise en place d'un **cluster Kubernetes** sur trois machines virtuelles Debian 13 hébergées sur Proxmox, réalisé dans le cadre d'un stage de Projet de Fin d'Année (PFA).
 
 Ce serveur constitue l'infrastructure de base qui sera utilisée pour plusieurs projets futurs. La première étape consiste à construire une infrastructure Kubernetes fonctionnelle, automatisée et reproductible.
 
@@ -51,6 +51,8 @@ L'objectif de cette partie du projet est de construire une infrastructure locale
 * mettre en place un réseau Kubernetes avec Flannel ;
 * déployer et tester des applications dans le cluster ;
 * disposer d'une infrastructure locale reproductible ;
+* protéger l'accès SSH avec Fail2ban ;
+* administrer le serveur à distance de façon sécurisée avec Tailscale ;
 * préparer l'infrastructure pour l'observabilité et la sécurité.
 
 ---
@@ -68,6 +70,8 @@ L'objectif de cette partie du projet est de construire une infrastructure locale
 | Flannel            | CNI / réseau Kubernetes            |
 | kubectl            | Administration Kubernetes          |
 | SSH                | Administration distante            |
+| Fail2ban           | Protection SSH contre la force brute |
+| Tailscale          | Accès distant via VPN (WireGuard)  |
 | Git / GitHub       | Versionnement et documentation     |
 
 ---
@@ -379,7 +383,31 @@ et d'éviter de lancer un nouveau `kubeadm join` lorsque le worker est déjà in
 
 ---
 
-# 15. État actuel
+# 15. Sécurité et accès distant
+
+Deux mesures protègent et facilitent l'administration du serveur :
+
+* **Fail2ban** surveille les connexions SSH et bannit automatiquement les adresses IP qui accumulent les échecs (attaques par force brute) ;
+* **Tailscale** relie le serveur et le poste d'administration par un VPN chiffré (WireGuard), ce qui permet d'y accéder à distance sans ouvrir de port sur Internet.
+
+```text
+Administrateur ──(tunnel Tailscale chiffré)──▶ Serveur (SSH) ──▶ Cluster Kubernetes
+                                                   ▲
+Attaquant ──(tentatives SSH répétées)──✖ bannies par Fail2ban
+```
+
+Vérifications :
+
+```bash
+sudo fail2ban-client status sshd
+tailscale status
+```
+
+Détails de l'installation et de la configuration : [docs/security/securite-acces.md](docs/security/securite-acces.md).
+
+---
+
+# 16. État actuel
 
 ### Infrastructure
 
@@ -396,6 +424,8 @@ et d'éviter de lancer un nouveau `kubeadm join` lorsque le worker est déjà in
 * [x] CoreDNS opérationnel
 * [x] Tests Kubernetes effectués
 * [x] Déploiement Nginx testé
+* [x] SSH protégé par Fail2ban
+* [x] Accès distant via Tailscale
 
 ### À venir
 
@@ -410,7 +440,7 @@ et d'éviter de lancer un nouveau `kubeadm join` lorsque le worker est déjà in
 
 ---
 
-# 16. Prochaine étape
+# 17. Prochaine étape
 
 La construction de base du serveur Kubernetes est terminée.
 
@@ -430,7 +460,7 @@ Infrastructure
       └── Security
 ```
 
-Une fois cette infrastructure finalisée, elle servira de base aux projets applicatifs qui seront déployés sur ce Home Lab.
+Une fois cette infrastructure finalisée, elle servira de base aux projets applicatifs qui seront déployés sur cette plateforme.
 
 ---
 
@@ -438,7 +468,7 @@ Une fois cette infrastructure finalisée, elle servira de base aux projets appli
 
 **Amine Oubenahmed**
 
-Projet personnel — Home Lab / Kubernetes / DevOps
+Stage PFA — Kubernetes / Ansible / DevOps
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## 1. Architecture
 
-Le serveur de ce projet est un Home Lab basé sur Proxmox.
+Le serveur de ce projet est virtualisé avec Proxmox.
 
 L'infrastructure Kubernetes est composée de trois machines virtuelles Debian 13 :
 
